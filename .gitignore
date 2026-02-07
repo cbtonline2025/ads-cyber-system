@@ -1,0 +1,41 @@
+# Dependencies
+node_modules/
+
+# Next.js
+.next/
+out/
+build/
+
+# Database (JANGAN di-commit!)
+*.db
+*.db-shm
+*.db-wal
+db/
+
+# Environment (JANGAN di-commit!)
+.env
+.env.local
+.env.production
+
+# Logs
+*.log
+dev.log
+server.log
+
+# Uploads
+upload/*.csv
+upload/*.xlsx
+
+# OS
+.DS_Store
+Thumbs.db
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# TypeScript
+*.tsbuildinfo
+next-env.d.ts

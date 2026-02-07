@@ -1,0 +1,144 @@
+// This is your Prisma schema file for ADS-Cyber-System
+// Aplikasi Digital SPEGSAKU - SMP PGRI 1 Kuwarasan
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+// Model Guru untuk Biodata Guru
+model Guru {
+  id        String   @id @default(cuid())
+  nama      String
+  ttl       String?
+  nip       String?  @unique
+  jabatan   String?
+  noKontak  String?
+  alamat    String?
+  email     String?
+  motto     String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  // Relations
+  jurnalMengajar   JurnalMengajar[]
+  presensiGuru     PresensiGuru[]
+}
+
+// Model Siswa untuk Data Siswa
+model Siswa {
+  id          String   @id @default(cuid())
+  nama        String
+  jk          String   // L atau P
+  namaAyah    String?
+  pekerjaanAyah  String?
+  namaIbu     String?
+  pekerjaanIbu   String?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  // Relations
+  presensiSiswa   PresensiSiswa[]
+  nilaiSiswa      NilaiSiswa[]
+
+  @@index([nama])
+}
+
+// Model Presensi Siswa
+model PresensiSiswa {
+  id        String   @id @default(cuid())
+  siswaId   String
+  tanggal   String   // Format: YYYY-MM-DD
+  status    String   // . (Hadir), S (Sakit), I (Izin), A (Alpa)
+  semester  String   // Ganjil atau Genap
+  tahunAjaran String // 2025/2026
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  // Relations
+  siswa     Siswa    @relation(fields: [siswaId], references: [id], onDelete: Cascade)
+
+  @@unique([siswaId, tanggal])
+  @@index([siswaId])
+  @@index([tanggal])
+}
+
+// Model Presensi Guru
+model PresensiGuru {
+  id        String   @id @default(cuid())
+  guruId    String
+  tanggal   String   // Format: YYYY-MM-DD
+  status    String   // . (Hadir), S (Sakit), I (Izin), A (Alpa)
+  semester  String   // Ganjil atau Genap
+  tahunAjaran String // 2025/2026
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  // Relations
+  guru      Guru     @relation(fields: [guruId], references: [id], onDelete: Cascade)
+
+  @@unique([guruId, tanggal])
+  @@index([guruId])
+  @@index([tanggal])
+}
+
+// Model Jurnal Mengajar
+model JurnalMengajar {
+  id          String   @id @default(cuid())
+  guruId      String
+  tanggal     String   // Format: YYYY-MM-DD
+  kelas       String   // Contoh: 7A, 7B, 8A, dll
+  mataPelajaran String
+  kegiatan    String   // Kegiatan harian
+  semester    String   // Ganjil atau Genap
+  tahunAjaran String // 2025/2026
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  // Relations
+  guru        Guru     @relation(fields: [guruId], references: [id], onDelete: Cascade)
+
+  @@index([guruId])
+  @@index([tanggal])
+}
+
+// Model Mata Pelajaran
+model MataPelajaran {
+  id          String   @id @default(cuid())
+  kode        String   @unique
+  nama        String
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  // Relations
+  nilaiSiswa  NilaiSiswa[]
+}
+
+// Model Nilai Siswa
+model NilaiSiswa {
+  id          String   @id @default(cuid())
+  siswaId     String
+  mapelId     String
+  harian1     Float?
+  harian2     Float?
+  harian3     Float?
+  mid         Float?
+  pas         Float?
+  nilaiRaport Float?
+  semester    String   // Ganjil atau Genap
+  tahunAjaran String // 2025/2026
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  // Relations
+  siswa       Siswa    @relation(fields: [siswaId], references: [id], onDelete: Cascade)
+  mapel       MataPelajaran @relation(fields: [mapelId], references: [id], onDelete: Cascade)
+
+  @@unique([siswaId, mapelId, semester, tahunAjaran])
+  @@index([siswaId])
+  @@index([mapelId])
+}
